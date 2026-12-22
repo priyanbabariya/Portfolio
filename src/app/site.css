@@ -177,16 +177,23 @@ body {
   background: var(--ink);
   color: var(--pink);
 }
+.tape-track {
+  display: flex;
+  width: max-content;
+  animation: slide 38s linear infinite;
+  will-change: transform;
+}
 .tape ul {
   display: flex;
   flex: none;
-  animation: slide 38s linear infinite;
 }
-.tape-row + .tape-row ul {
+.tape-row + .tape-row .tape-track {
   animation-direction: reverse;
 }
-.tape:hover ul {
-  animation-play-state: paused;
+.tape:hover .tape-track,
+[data-paused] .tape-track,
+[data-paused] .art * {
+  animation-play-state: paused !important;
 }
 .tape li {
   display: flex;
@@ -200,16 +207,10 @@ body {
   margin-inline: 0.45em;
   background: currentColor;
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  animation: turn 6s linear infinite;
 }
 @keyframes slide {
   to {
-    transform: translateX(-100%);
-  }
-}
-@keyframes turn {
-  to {
-    transform: rotate(360deg);
+    transform: translateX(-25%);
   }
 }
 
@@ -634,17 +635,12 @@ body {
       animation-timeline: scroll();
       animation-range: 0 100vh;
     }
-    .about p span {
-      display: inline-block;
-      animation: ink-in linear both;
-      animation-timeline: view();
-      animation-range: entry 100% cover 38%;
-    }
     .portrait-back {
       animation: spin-back linear both;
       animation-timeline: view();
     }
     .title {
+      transform-origin: 0 50%;
       animation: widen linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 45%;
@@ -659,18 +655,45 @@ body {
     }
   }
 }
+/* About text rises out of one fixed veil of background colour, which lifts at the end. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (timeline-scope: --about-end) {
+    .about-text {
+      timeline-scope: --about-end;
+    }
+    .about-text p::after {
+      content: "";
+      display: block;
+      height: 1px;
+      view-timeline: --about-end;
+    }
+    .about-text::after {
+      content: "";
+      position: sticky;
+      bottom: 0;
+      display: block;
+      height: 44vh;
+      margin-top: -44vh;
+      pointer-events: none;
+      background: linear-gradient(transparent, hsl(var(--background) / 0.86) 75%);
+      animation: lift linear both;
+      animation-timeline: --about-end;
+      animation-range: entry 0% cover 32%;
+    }
+  }
+}
 @keyframes sink {
   to { transform: translateY(16vh); }
 }
-@keyframes ink-in {
-  from { opacity: 0.16; }
+@keyframes lift {
+  to { opacity: 0; }
 }
 @keyframes spin-back {
   from { transform: translate(-7%, 6%) rotate(-60deg); }
   to { transform: translate(7%, 2%) rotate(60deg); }
 }
 @keyframes widen {
-  from { font-stretch: 50%; }
+  from { transform: scaleX(0.55); }
 }
 @keyframes settle {
   from { transform: rotate(-9deg) scale(0.8); }

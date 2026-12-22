@@ -9,7 +9,8 @@ const MAX = 150;
 /**
  * One line of text whose letters widen near the pointer (or under a slow
  * travelling wave when there is none) while the others narrow, so the line
- * keeps roughly the same length. Relies on the `wdth` axis of the display font.
+ * keeps roughly the same length. Changing widths costs a layout, so it holds
+ * still while the page is scrolling. Relies on the `wdth` axis of the display font.
  */
 export function StretchText({
   text,
@@ -30,8 +31,11 @@ export function StretchText({
     const widths = letters.map(() => BASE);
     let pointer: { x: number; y: number } | null = null;
     let frame = 0;
+    let scrolledAt = -Infinity;
 
     const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      if (now - scrolledAt < 180) return;
       const box = root.getBoundingClientRect();
       const near =
         pointer &&
@@ -52,12 +56,12 @@ export function StretchText({
         widths[i] += (target - widths[i]) * 0.12;
         letter.style.fontStretch = `${widths[i].toFixed(1)}%`;
       });
-      frame = requestAnimationFrame(tick);
     };
 
     const onMove = (e: PointerEvent) => {
       pointer = e.pointerType === "mouse" ? { x: e.clientX, y: e.clientY } : null;
     };
+    const onScroll = () => (scrolledAt = performance.now());
     const onLeave = () => (pointer = null);
     const visible = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
@@ -66,11 +70,13 @@ export function StretchText({
 
     visible.observe(root);
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
       cancelAnimationFrame(frame);
       visible.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll);
       document.documentElement.removeEventListener("pointerleave", onLeave);
     };
   }, [phase]);

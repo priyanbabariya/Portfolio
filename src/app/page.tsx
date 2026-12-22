@@ -1,11 +1,11 @@
 import { BlockCube } from "@/components/home/block-cube";
 import { CopyEmail } from "@/components/home/copy-email";
+import { MotionSaver } from "@/components/home/motion-saver";
 import { ProjectArt } from "@/components/home/project-art";
 import { StretchText } from "@/components/home/stretch-text";
 import { WorkList } from "@/components/home/work-list";
 import { DATA } from "@/data/resume";
 import Image from "next/image";
-import { Fragment } from "react";
 
 const [FIRST_NAME, LAST_NAME] = DATA.name.split(" ");
 const HALF = Math.ceil(DATA.skills.length / 2);
@@ -16,6 +16,7 @@ export default function Page() {
 
   return (
     <main className="home">
+      <MotionSaver />
       <section id="hero" className="hero">
         <header className="hero-top">
           <p>
@@ -41,13 +42,15 @@ export default function Page() {
         <h2 className="sr-only">Skills</h2>
         {SKILL_ROWS.map((row, i) => (
           <div className="tape-row" key={i}>
-            {[0, 1, 2, 3].map((copy) => (
-              <ul key={copy} aria-hidden={copy > 0 || undefined}>
-                {row.map((skill) => (
-                  <li key={skill}>{skill}</li>
-                ))}
-              </ul>
-            ))}
+            <div className="tape-track">
+              {[0, 1, 2, 3].map((copy) => (
+                <ul key={copy} aria-hidden={copy > 0 || undefined}>
+                  {row.map((skill) => (
+                    <li key={skill}>{skill}</li>
+                  ))}
+                </ul>
+              ))}
+            </div>
           </div>
         ))}
       </section>
@@ -67,11 +70,7 @@ export default function Page() {
         <div className="about-text">
           <h2>About</h2>
           <p>
-            {DATA.summary.split(" ").map((word, i) => (
-              <Fragment key={i}>
-                <span>{word}</span>{" "}
-              </Fragment>
-            ))}
+            {DATA.summary}
           </p>
         </div>
       </section>

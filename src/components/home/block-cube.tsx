@@ -50,18 +50,21 @@ export function BlockCube() {
     let onScreen = false;
     let last = 0;
 
+    const readTones = () => {
+      const css = getComputedStyle(canvas);
+      return ["top", "left", "right", "core", "edge"].map((n) => css.getPropertyValue(`--cube-${n}`));
+    };
+    let tones = readTones();
+
     const draw = (now: number) => {
       const w = Math.min(canvas.clientWidth, 4000);
       const h = Math.min(canvas.clientHeight, 3000);
-      const dpr = Math.min(devicePixelRatio, 2);
+      const dpr = Math.min(devicePixelRatio, 1.5);
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
       }
-      const css = getComputedStyle(canvas);
-      const tone = (name: string) => css.getPropertyValue(name);
-      const [top, left, right, core, edge] =
-        ["--cube-top", "--cube-left", "--cube-right", "--cube-core", "--cube-edge"].map(tone);
+      const [top, left, right, core, edge] = tones;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
@@ -174,12 +177,15 @@ export function BlockCube() {
         if (still) draw(0);
         else frame = requestAnimationFrame(tick);
       }
-    });
+    }, { threshold: 0.3 });
     visible.observe(canvas);
     const redraw = () => still && onScreen && draw(0);
     const resized = new ResizeObserver(redraw);
     resized.observe(canvas);
-    const themed = new MutationObserver(redraw);
+    const themed = new MutationObserver(() => {
+      tones = readTones();
+      redraw();
+    });
     themed.observe(document.documentElement, { attributeFilter: ["class"] });
 
     return () => {
