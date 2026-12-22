@@ -16,6 +16,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata | undefined> {
   let post = await getPost((await params).slug);
+  if (!post) return;
 
   let {
     title,
@@ -84,18 +85,18 @@ export default async function Blog({
           }),
         }}
       />
-      <h1 className="title font-medium text-2xl tracking-tighter max-w-[650px]">
+      <h1 className="title">
         {post.metadata.title}
       </h1>
-      <div className="flex justify-between items-center mt-2 mb-8 text-sm max-w-[650px]">
+      <div className="flex justify-between items-center mt-4 mb-10">
         <Suspense fallback={<p className="h-5" />}>
-          <p className="text-sm text-neutral-600 dark:text-neutral-400">
+          <p className="text-muted-foreground">
             {formatDate(post.metadata.publishedAt)}
           </p>
         </Suspense>
       </div>
       <article
-        className="prose dark:prose-invert"
+        className="prose prose-lg dark:prose-invert"
         dangerouslySetInnerHTML={{ __html: post.source }}
       ></article>
     </section>
